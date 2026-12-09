@@ -1,0 +1,10 @@
+legacySans-Light.otf (CFF): self-intersections 0 · wrong direction 0 · near-axis lines 0
+legacySans-Light.woff2 (glyf): self-intersections 0 · wrong direction 0 · near-axis lines 0
+legacySans-SemiBold.otf (CFF): self-intersections 0 · wrong direction 0 · near-axis lines 0
+legacySans-SemiBold.woff2 (glyf): self-intersections 0 · wrong direction 0 · near-axis lines 0
+legacySans-Thin.otf (CFF): self-intersections 0 · wrong direction 0 · near-axis lines 3 → exclam [61,651]→[63,137]; G [607,323]→[567,326]; registered [361,369]→[358,411]
+legacySans-Thin.woff2 (glyf): self-intersections 0 · wrong direction 0 · near-axis lines 3 → exclam [63,137]→[61,651]; G [567,326]→[607,323]; registered [358,411]→[361,369]
+engine Thin: near-axis on-on segments 4 → exclam* (97.0,137.2)→(100.8,651.0); exclam* (60.8,651.0)→(63.4,137.2); G* (607.1,322.5)→(567.3,325.8); registered* (361.5,369.1)→(357.6,411.0)
+engine Light: near-axis on-on segments 0
+engine SemiBold: near-axis on-on segments 0
+known exceptions (*): exclam = taper (by design), G = crossbar end collapses at Thin (open item), registered = R leg slant, 4u over 43u in the 200 master (by design)
