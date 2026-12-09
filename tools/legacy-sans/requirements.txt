@@ -1,0 +1,5 @@
+fonttools==4.63.0
+brotli
+skia-pathops
+opentype-sanitizer
+uharfbuzz
