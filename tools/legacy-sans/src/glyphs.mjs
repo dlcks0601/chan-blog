@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { setData, glyph } from './engine.mjs';
 import { STYLES, resolve } from './params.mjs';
+import { cGap, closeC } from './caps.mjs';
 
 const here = new URL('..', import.meta.url).pathname;
 const D = JSON.parse(readFileSync(here + 'data/og-outlines.json', 'utf8'));
@@ -20,7 +21,8 @@ for (const style of Object.keys(STYLES)) {
   const { p, notes, derived, weightClass } = resolve(style);
   const glyphs = {};
   for (const ch of CHARS) {
-    const g = glyph(ch, p, {});
+    let g = glyph(ch, p, {});
+    if (ch === 'C') g = { ...closeC(g, p, cGap(p)), built: true }; // C의 틈 = c의 틈
     glyphs[D.names[ch]] = { unicode: ch.codePointAt(0), adv: Math.round(g.adv), built: g.built || ch === 'g', contours: g.contours.map(pack) };
   }
   for (const ch of ALTS) {

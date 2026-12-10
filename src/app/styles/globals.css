@@ -87,6 +87,21 @@
   font-display: swap;
 }
 
+/* legacy Sans Thin — OFL, public/fonts/legacySans-OFL.txt. 명함 작품의 설계 그림에서만 쓴다 */
+@font-face {
+  font-family: 'legacy Sans';
+  src: url('/fonts/legacySans-Thin.woff2') format('woff2');
+  font-weight: 200;
+  font-display: swap;
+}
+/* 한글 이름 두 글자 — Pretendard Thin 부분집합, public/fonts/legacyCardKR-OFL.txt */
+@font-face {
+  font-family: 'legacy Card KR';
+  src: url('/fonts/legacyCardKR-Thin.woff2') format('woff2');
+  font-weight: 200;
+  font-display: swap;
+}
+
 body {
   font-family: var(--font-sans);
 }

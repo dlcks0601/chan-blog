@@ -1,5 +1,6 @@
 import {
   BoxGeometry,
+  CanvasTexture,
   Color,
   DataTexture,
   DirectionalLight,
@@ -15,6 +16,7 @@ import {
   RGBAFormat,
   Scene,
   ShadowMaterial,
+  SRGBColorSpace,
   ACESFilmicToneMapping,
   WebGLRenderer,
 } from 'three';
@@ -23,19 +25,41 @@ import {
   CARD_H,
   CARD_T,
   CARD_W,
-  CELL_MM,
+  CONTACTS,
   EMBOSS_DEPTH,
   EMBOSS_SOFT,
-  MARK_CELLS,
-  MARK_COLS,
-  MARK_ROWS,
+  FONT_KR_URL,
+  FONT_URL,
+  INK_COLOR,
+  LABEL,
+  NAME_LINES,
+  PAPER_COLOR,
   PAPER_GRAIN,
   PX_PER_MM,
+  TEXT,
+  WORDMARK,
+  WORDMARK_SIZE,
 } from '../model/card';
 
 const TW = CARD_W * PX_PER_MM;
 const TH = CARD_H * PX_PER_MM;
 const MM = 1 / PX_PER_MM; // 한 픽셀의 크기(mm)
+
+/** 텍스처에 쓸 글꼴 — 사이트 글꼴과 섞이지 않게 이 장면만의 이름으로 올린다 */
+const FAMILY = 'legacy Card';
+const FAMILY_KR = 'legacy Card KR';
+let fontsReady: Promise<void> | null = null;
+function loadFonts() {
+  fontsReady ??= Promise.all([
+    new FontFace(FAMILY, `url(${FONT_URL})`).load(),
+    new FontFace(FAMILY_KR, `url(${FONT_KR_URL})`).load(),
+  ]).then(faces => {
+    for (const face of faces) document.fonts.add(face);
+  });
+  return fontsReady;
+}
+/** 글꼴 크기(mm) → 캔버스 font. 한글은 legacy Sans 에 없으니 KR 로 넘어간다 */
+const font = (mm: number) => `${mm * PX_PER_MM}px "${FAMILY}", "${FAMILY_KR}"`;
 
 /** 늘 같은 종이 결이 나오도록 씨앗이 정해진 난수 */
 function random(seed: number) {
@@ -75,14 +99,18 @@ function paperGrain(seed: number) {
   return grain;
 }
 
-/** 마크 높이 0 ~ 1. 칸을 한 장에 다 그린 뒤 한 번에 흐린다 — 칸마다 흐리면 이음매가 파인다 */
-function markHeight() {
-  const s = CELL_MM * PX_PER_MM;
-  const ox = TW / 2 - (MARK_COLS / 2) * s;
-  const oy = TH / 2 - (MARK_ROWS / 2) * s;
+/** 글자 높이 0 ~ 1 — x높이 띠가 명함 가운데. 한 장에 쓴 뒤 한 번에 흐려 어깨를 만든다 */
+function wordmarkHeight() {
   const [flat, fg] = canvas(TW, TH);
   fg.fillStyle = '#fff';
-  for (const [x, y] of MARK_CELLS) fg.fillRect(ox + x * s, oy + y * s, s, s);
+  fg.font = font(WORDMARK_SIZE);
+  fg.textAlign = 'center';
+  fg.textBaseline = 'alphabetic';
+  fg.fillText(
+    WORDMARK,
+    TW / 2,
+    (CARD_H / 2 + WORDMARK_SIZE * 0.25) * PX_PER_MM
+  );
 
   const [, g] = canvas(TW, TH);
   g.fillStyle = '#000';
@@ -93,6 +121,45 @@ function markHeight() {
   const height = new Float32Array(TW * TH);
   for (let i = 0; i < height.length; i++) height[i] = data[i * 4] / 255;
   return height;
+}
+
+/**
+ * 뒷면 인쇄 — 종이색 바탕에 검정 Thin.
+ * 이름은 오른쪽 위(가장 긴 줄이 오른쪽 여백에서 끝남), 연락처는 왼쪽 아래.
+ * 줄 상자는 CSS 와 같게: 반행간 = (줄 간격 − 1.35 × 글자) / 2, 기준선 = 위 + 반행간 + 글자.
+ * 뒷면 u 는 뒤에서 볼 때 왼→오라 그대로 쓰면 바로 읽힌다.
+ */
+function inkTexture() {
+  const [c, g] = canvas(TW, TH);
+  const P = PX_PER_MM;
+  g.fillStyle = PAPER_COLOR;
+  g.fillRect(0, 0, TW, TH);
+  g.fillStyle = INK_COLOR;
+  g.font = font(TEXT.size);
+  g.textBaseline = 'alphabetic';
+  const baseline = (top: number) =>
+    (top + (TEXT.line - 1.35 * TEXT.size) / 2 + TEXT.size) * P;
+
+  const widest = Math.max(...NAME_LINES.map(l => g.measureText(l).width));
+  const nameX = (CARD_W - TEXT.margin) * P - widest;
+  NAME_LINES.forEach((line, i) =>
+    g.fillText(line, nameX, baseline(TEXT.margin + i * TEXT.line))
+  );
+
+  const top = CARD_H - TEXT.margin - CONTACTS.length * TEXT.line;
+  CONTACTS.forEach(([label, value], i) => {
+    const y = baseline(top + i * TEXT.line);
+    g.textAlign = 'center';
+    g.fillText(label, (TEXT.margin + LABEL.slot / 2) * P, y);
+    g.textAlign = 'left';
+    g.fillText('.', (TEXT.margin + LABEL.slot + LABEL.dot) * P, y);
+    g.fillText(value, (TEXT.margin + LABEL.value) * P, y);
+  });
+
+  const texture = new CanvasTexture(c);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
 }
 
 /** 높이(mm) → 탄젠트 공간 노멀맵 */
@@ -129,11 +196,11 @@ function normalMap(height: Float32Array) {
 }
 
 /**
- * 앞면은 마크가 솟고(엠보싱), 뒷면은 같은 자리가 꺼진다(음각) — 한 번 눌러 찍은 종이 한 장.
- * 뒷면 텍스처의 u 는 앞면과 반대로 흐르므로 마크를 좌우로 뒤집어 같은 자리에 맞춘다.
+ * 앞면은 글자가 솟고(엠보싱), 뒷면은 같은 자리가 꺼진다(음각) — 한 번 눌러 찍은 종이 한 장.
+ * 뒷면 텍스처의 u 는 앞면과 반대로 흐르므로 글자를 좌우로 뒤집어 같은 자리에 맞춘다(뒤에서 보면 거울 글자).
  */
 function surfaces() {
-  const mark = markHeight();
+  const mark = wordmarkHeight();
   const frontGrain = paperGrain(11);
   const backGrain = paperGrain(23);
   const front = new Float32Array(TW * TH);
@@ -150,14 +217,18 @@ function surfaces() {
 }
 
 /**
- * 블랙 명함 한 장. 자세(돌림 · 기울임 · 뒤집힘)와 빛 방향만 바꿔 주면 된다.
+ * 흰 명함 한 장. 자세(돌림 · 기울임 · 뒤집힘)와 빛 방향만 바꿔 주면 된다.
  * 빛은 낮게 스쳐서 얕은 엠보싱이 그림자와 하이라이트로만 드러난다.
+ * 텍스처에 글꼴이 필요해서 글꼴을 먼저 불러온다.
  */
-export function createCardScene() {
+export async function createCardScene() {
+  await loadFonts();
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = ACESFilmicToneMapping;
+  // 흰 종이가 회색으로 가라앉지 않게 노출을 조금 올린다
+  renderer.toneMappingExposure = 1.2;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
 
@@ -168,27 +239,28 @@ export function createCardScene() {
   room.dispose();
   pmrem.dispose();
   scene.environment = environment.texture;
-  scene.environmentIntensity = 0.12;
+  scene.environmentIntensity = 0.3;
 
   const camera = new PerspectiveCamera(24, 1, 1, 2000);
 
   const maps = surfaces();
-  const paper = (map: DataTexture) =>
+  const ink = inkTexture();
+  // 뒷면은 인쇄가 구운 색 지도(종이색 포함)를 쓰므로 바탕색은 흰색 — 앞면과 같은 종이색이 된다
+  const paper = (normalMap: DataTexture, map: CanvasTexture | null) =>
     new MeshPhysicalMaterial({
-      color: new Color('#141414'),
-      roughness: 0.86,
-      sheen: 0.35,
+      color: new Color(map ? '#ffffff' : PAPER_COLOR),
+      map,
+      roughness: 0.9,
+      sheen: 0.25,
       sheenRoughness: 0.8,
-      sheenColor: new Color('#3a3a3a'),
-      normalMap: map,
+      sheenColor: new Color('#ffffff'),
+      normalMap,
     });
-  const front = paper(maps.front);
-  const back = paper(maps.back);
+  const front = paper(maps.front, null);
+  const back = paper(maps.back, ink);
   const edge = new MeshPhysicalMaterial({
-    color: new Color('#0e0e0e'),
+    color: new Color('#e4e4df'),
     roughness: 0.95,
-    sheen: 0.2,
-    sheenColor: new Color('#2a2a2a'),
   });
   // BoxGeometry 면 순서: +x, −x, +y, −y, +z(앞), −z(뒤)
   const card = new Mesh(new BoxGeometry(CARD_W, CARD_H, CARD_T), [
@@ -204,31 +276,36 @@ export function createCardScene() {
   pose.add(card);
   scene.add(pose);
 
-  // 카드 아래로 떨어지는 그림자만 받는 바닥
+  // 그림자만 받는 바닥. 카드 반대각선(≈ 51.5 mm)보다 멀리 둬서 어떻게 돌려도 카드를 뚫지 않는다
+  // — 가까이 두면 돌린 카드 일부가 바닥 뒤로 넘어가 사선 그늘이 생긴다.
   const ground = new Mesh(
-    new PlaneGeometry(800, 800),
-    new ShadowMaterial({ opacity: 0.4 })
+    new PlaneGeometry(1200, 1200),
+    new ShadowMaterial({ opacity: 0.22 })
   );
-  ground.position.z = -14;
+  ground.position.z = -60;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const key = new DirectionalLight('#ffffff', 4.2);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.radius = 6;
-  key.shadow.bias = -0.0005;
-  Object.assign(key.shadow.camera, {
-    left: -80,
-    right: 80,
-    top: 80,
-    bottom: -80,
+  // 낮게 스치는 빛 — 엠보싱만 드러내고 그림자는 만들지 않는다
+  const key = new DirectionalLight('#ffffff', 2.6);
+  // 그림자 전용 빛 — 거의 정면에서 약하게, 카드 그림자를 바로 뒤 바닥에 부드럽게 떨군다
+  const caster = new DirectionalLight('#ffffff', 0.2);
+  caster.position.set(30, -50, 300);
+  caster.castShadow = true;
+  caster.shadow.mapSize.set(1024, 1024);
+  caster.shadow.radius = 10;
+  caster.shadow.bias = -0.0005;
+  Object.assign(caster.shadow.camera, {
+    left: -110,
+    right: 110,
+    top: 110,
+    bottom: -110,
     near: 1,
-    far: 600,
+    far: 800,
   });
-  const fill = new DirectionalLight('#dfe6ff', 0.35);
+  const fill = new DirectionalLight('#eef2ff', 0.25);
   fill.position.set(120, -80, 160);
-  scene.add(key, key.target, fill);
+  scene.add(key, key.target, caster, caster.target, fill);
 
   return {
     canvas: renderer.domElement,
@@ -268,11 +345,12 @@ export function createCardScene() {
       for (const material of [front, back, edge]) material.dispose();
       maps.front.dispose();
       maps.back.dispose();
+      ink.dispose();
       environment.dispose();
-      key.shadow.dispose();
+      caster.shadow.dispose();
       renderer.dispose();
     },
   };
 }
 
-export type CardScene = ReturnType<typeof createCardScene>;
+export type CardScene = Awaited<ReturnType<typeof createCardScene>>;
