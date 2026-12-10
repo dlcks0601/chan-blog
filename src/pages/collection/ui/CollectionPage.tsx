@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ARTWORKS, type ArtworkSlug } from '@/entities/artwork';
@@ -10,6 +11,16 @@ import { SiteFrame } from '@/widgets/site-frame';
 const PREVIEWS: Record<ArtworkSlug, ReactNode> = {
   logo: <LegacyMotion className={cn('w-4/5')} />,
   duo: <DuoFold autoplay />,
+  card: (
+    <Image
+      src='/artworks/card/tray.png'
+      alt=''
+      width={977}
+      height={684}
+      sizes='(min-width: 768px) 25vw, 50vw'
+      className={cn('h-auto w-4/5')}
+    />
+  ),
 };
 
 export function CollectionPage() {

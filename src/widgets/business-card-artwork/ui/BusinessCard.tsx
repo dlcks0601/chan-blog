@@ -4,8 +4,8 @@ import { useEffect, useRef } from 'react';
 import { cn } from '@/shared/lib/utils';
 
 // 처음 자세 — 살짝 돌려 위로 기울인다(라디안)
-const START_YAW = -0.35;
-const START_PITCH = 0.42;
+const START_YAW = -0.22;
+const START_PITCH = 0.14;
 // 처음 빛 — 왼쪽 위에서 비스듬히
 const START_LIGHT: [number, number] = [-0.7, 0.55];
 // 빛이 내려올 수 있는 가장 낮은 높이
@@ -36,9 +36,13 @@ export function BusinessCard({ className }: BusinessCardProps) {
     let cancelled = false;
     let teardown = () => {};
 
-    import('../lib/cardScene').then(({ createCardScene }) => {
+    import('../lib/cardScene').then(async ({ createCardScene }) => {
       if (cancelled) return;
-      const card = createCardScene();
+      const card = await createCardScene();
+      if (cancelled) {
+        card.dispose();
+        return;
+      }
       const canvas = card.canvas;
       canvas.className = cn(
         'block size-full opacity-0 transition-opacity duration-500'
