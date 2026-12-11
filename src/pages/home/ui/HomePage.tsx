@@ -26,20 +26,20 @@ export function HomePage() {
             crafting Shopify commerce and tools for developers and designers.
           </span>
         </p>
-        {/* 소개 아래 남는 공간 가운데. 밝은 테마는 흰 반팔티 흑백 사진, 어두운 테마는 같은 구도의 검정 반팔티 —
+        {/* 소개 아래 남는 공간 가운데. 밝은 테마는 흰 반팔티, 어두운 테마는 같은 구도의 검정 반팔티 —
             둘을 겹쳐 두고 테마 전환 크로스페이드로 바뀐다. */}
         <div className={cn('flex grow items-center justify-center pt-section')}>
           <div className={cn('relative w-[70%] max-w-90')}>
             <Image
               {...PHOTO}
-              src='/assets/home/tee-white-bw.png'
+              src='/assets/home/tee-white-pure.png'
               alt='흰 반팔티 목 안쪽에 달린 legacy 라벨'
               priority
               className={cn('h-auto w-full dark:invisible')}
             />
             <Image
               {...PHOTO}
-              src='/assets/home/tee-black-bw.png'
+              src='/assets/home/tee-black-real.png'
               alt='검정 반팔티 목 안쪽에 달린 legacy 라벨'
               priority
               className={cn(
