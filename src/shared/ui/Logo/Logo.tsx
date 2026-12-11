@@ -4,8 +4,8 @@ import styles from './Wordmark.module.css';
 
 const WORD = 'legacy';
 /** 시작 전 멈춤 · 글자 사이(초) — Wordmark.module.css 의 9초 한 바퀴와 함께 */
-const LEAD = 0.5;
-const STEP = 0.45;
+const LEAD = 0.3;
+const STEP = 0.3;
 
 /**
  * legacy 로고 — 명함과 같은 굵기로 보이는 legacysans Light 글자 "legacy"(픽셀 심볼은 쓰지 않는다).

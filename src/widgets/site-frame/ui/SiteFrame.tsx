@@ -24,7 +24,7 @@ export function SiteFrame({ children, layout = 'stacked' }: SiteFrameProps) {
       <div
         className={cn(
           'grow content-start',
-          'grid grid-cols-[1fr_auto] gap-x-10',
+          'grid grid-cols-[1fr_auto] grid-rows-[auto_1fr] gap-x-10',
           inset && 'lg:grid-cols-12 lg:gap-x-gutter'
         )}
       >
