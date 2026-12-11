@@ -36,7 +36,8 @@ export function CollectionPage() {
           <li key={artwork.slug}>
             <Link
               href={`/collection/${artwork.slug}`}
-              className={cn('group block')}
+              aria-label={artwork.title}
+              className={cn('block')}
             >
               <div
                 className={cn(
@@ -46,14 +47,6 @@ export function CollectionPage() {
               >
                 {PREVIEWS[artwork.slug]}
               </div>
-              <p
-                className={cn(
-                  'pt-2',
-                  'transition-colors group-hover:text-muted'
-                )}
-              >
-                {artwork.title}
-              </p>
             </Link>
           </li>
         ))}
