@@ -15,6 +15,9 @@ const CHROME =
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PORT = 9399;
 
+// 로고는 천천히 움직인다 — 캡처는 쉬는 모습(전부 Light)으로 찍는다.
+const STILL_CSS = 'a[aria-label="legacy"] span { animation: none !important }';
+
 const PANE_CSS = {
   home: 'main > div > header > nav, main > footer > button { visibility: hidden }',
   resume: [
@@ -90,6 +93,10 @@ for (const theme of ['light', 'dark']) {
   await evaluate(`localStorage.setItem('theme', '${theme}')`);
   await send('Page.reload');
   await sleep(2500);
+  await evaluate(
+    `document.head.insertAdjacentHTML('beforeend', '<style>${STILL_CSS}</style>')`
+  );
+  await sleep(300);
   await save(`mobile-${theme}.png`);
 
   // 펼친 화면 — 같은 사이트 안에 두 칸을 나란히 띄워 한 번에 찍는다
@@ -104,7 +111,7 @@ for (const theme of ['light', 'dark']) {
       frame.style.cssText = 'width:50%;height:100%;border:0;display:block';
       frame.src = path;
       frame.onload = () => {
-        frame.contentDocument.head.insertAdjacentHTML('beforeend', '<style>' + css[pane] + '</style>');
+        frame.contentDocument.head.insertAdjacentHTML('beforeend', '<style>' + css[pane] + ' ${STILL_CSS}</style>');
         if (++ready === 2) setTimeout(resolve, 1500);
       };
       document.body.append(frame);

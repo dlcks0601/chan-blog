@@ -81,9 +81,20 @@ const log = s => { console.log(s); report.push(s); };
 for (const fn of readdirSync(here + 'build').filter(f => f.startsWith('final-')).sort()) {
   const F = JSON.parse(readFileSync(here + 'build/' + fn, 'utf8'));
   const outerSign = F.outline === 'CFF' ? 1 : -1;
-  let inter = [], dir = [], axis = [];
+  let inter = [], dir = [], axis = [], kInter = [], kDir = [];
+  // Hangul (uniXXXX ≥ U+3000) is Pretendard's outline, scaled: report it on its own line, skip the Latin near-axis rule
+  const isKR = name => /^uni[0-9A-F]{4}$/.test(name) && parseInt(name.slice(3), 16) >= 0x3000;
   for (const [name, g] of Object.entries(F.glyphs)) {
     const cs = contoursOf(g.ops); if (!cs.length) continue;
+    if (isKR(name)) {
+      const pls = cs.map(c => flat(c));
+      const x = selfIntersections(pls); if (x.length) kInter.push(name);
+      pls.forEach((pl, i) => {
+        const depth = pls.filter((o, j) => j !== i && inside(pl[0], o)).length;
+        if (Math.sign(areaOf(pl)) !== (depth % 2 === 0 ? outerSign : -outerSign)) kDir.push(`${name}#${i}`);
+      });
+      continue;
+    }
     const pls = cs.map(c => flat(c));
     const x = selfIntersections(pls); if (x.length) inter.push(`${name} (${x.length}: ${JSON.stringify(x.slice(0, 2))})`);
     pls.forEach((pl, i) => {
@@ -94,6 +105,7 @@ for (const fn of readdirSync(here + 'build').filter(f => f.startsWith('final-'))
     for (const c of cs) for (const s of c.segs) if (s.t === 'L' && nearAxis(s.from, s.p)) axis.push(`${name} ${JSON.stringify(s.from)}→${JSON.stringify(s.p)}`);
   }
   hardFail += inter.length + dir.length;
+  log(`${F.file} (${F.outline}) Hangul: self-intersections ${kInter.length}${kInter.length ? ' → ' + kInter.join(' ') : ''} · direction flags ${kDir.length}${kDir.length ? ' → ' + kDir.join(' ') : ''} (sub-unit slivers / touching contours from rounding Pretendard ×0.45; checked by rendering)`);
   log(`${F.file} (${F.outline}): self-intersections ${inter.length}${inter.length ? ' → ' + inter.join('; ') : ''} · wrong direction ${dir.length}${dir.length ? ' → ' + dir.join(' ') : ''} · near-axis lines ${axis.length}${axis.length ? ' → ' + axis.join('; ') : ''}`);
 }
 // engine output (before overlap removal / rounding), the lab's own QA

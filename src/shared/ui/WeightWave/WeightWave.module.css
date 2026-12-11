@@ -1,0 +1,49 @@
+/*
+ * 굵기 물결 — eyes 서체 영상과 같은 움직임(4.2초 한 바퀴).
+ * 다 SemiBold 로 있다가 가는 굵기의 넓은 띠(열 글자 가까이)가 2.2초에 걸쳐 왼쪽에서 오른쪽으로 흐른다.
+ * 글자마다 0.5초에 걸쳐 천천히 빠지고(fade out), 잠시 머물렀다, 0.5초에 걸쳐 다시 차오른다(fade in).
+ * 글자마다 SemiBold 폭의 칸을 고정해 두고 그 안 가운데에 그려서, 굵기가 바뀌어도 줄이 움직이지 않는다.
+ * 가변 글꼴(100–600)이라 굵기가 끊기지 않고 이어진다.
+ */
+.box {
+  container-type: inline-size;
+  width: 100%; /* 가운데 정렬 칸 안에서도 폭을 채워야 글자 크기가 잡힌다 */
+}
+
+.line {
+  font-family:
+    'legacysans VF', 'legacysans', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  white-space: pre;
+}
+
+.char {
+  display: inline-block;
+  text-align: center;
+  animation: wave 4.2s infinite both;
+  /* 사인 곡선처럼 — 시작과 끝이 아주 부드럽게 */
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+/* 0.5초 빠지고 · 0.6초 머물고 · 0.5초 차오르고 · 나머지는 SemiBold */
+@keyframes wave {
+  0% {
+    font-weight: 600;
+  }
+  12%,
+  26% {
+    font-weight: 100;
+  }
+  38%,
+  100% {
+    font-weight: 600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .char {
+    animation: none;
+  }
+}

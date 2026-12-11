@@ -1,0 +1,161 @@
+/*
+ * macOS 서체 설치 창(다크 모드) 그림.
+ * 크기는 eyes 사례의 설치 창 캡처(창 폭 932px, 2배)에서, 색은 이 맥의 실제 다크 설치 창에서 쟀다.
+ * 사이트 토큰이 아니라 macOS 의 색이다 — 이 그림 안에서만 쓴다.
+ * 모든 길이는 창 폭의 1/932 (= --u) 배수라 어떤 폭에서도 비율이 그대로다.
+ */
+.frame {
+  container-type: inline-size;
+}
+
+.win {
+  --u: calc(100cqw / 932);
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(20 * var(--u));
+  background: #2a2a2a;
+  color: #dfdfdf;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard',
+    sans-serif;
+  box-shadow:
+    0 0 0 1px #010101,
+    0 calc(44 * var(--u)) calc(110 * var(--u)) rgb(0 0 0 / 0.45);
+}
+
+/* 안쪽 1px 밝은 테 */
+.win::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  pointer-events: none;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: calc(52 * var(--u));
+  padding-left: calc(13 * var(--u));
+  border-bottom: calc(2 * var(--u)) solid #232323;
+}
+
+.dots {
+  display: flex;
+  gap: calc(11 * var(--u));
+}
+
+.dots i {
+  display: block;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  border-radius: 50%;
+}
+
+.dots i:nth-child(1) {
+  background: #ee5051;
+}
+.dots i:nth-child(2) {
+  background: #f7be37;
+}
+.dots i:nth-child(3) {
+  background: #45bc3b;
+}
+
+.title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(25 * var(--u));
+  font-weight: 600;
+}
+
+.pops {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  padding: calc(34 * var(--u)) calc(39 * var(--u)) 0;
+}
+
+.pop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: calc(39 * var(--u));
+  padding-left: calc(14 * var(--u));
+  border-radius: calc(9 * var(--u));
+  background: #3a3a3a;
+  font-size: calc(25 * var(--u));
+}
+
+.pop svg {
+  position: absolute;
+  right: calc(17 * var(--u));
+  top: 50%;
+  width: calc(12 * var(--u));
+  height: calc(22 * var(--u));
+  transform: translateY(-50%);
+}
+
+/* 실제로 고를 수 있게 투명한 select 를 칸 위에 덮는다 */
+.pop select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pop:has(select:focus-visible) {
+  outline: 1px solid #dfdfdf;
+  outline-offset: 2px;
+}
+
+/* 예문 — 가장 긴 줄이 창 폭의 823/932 를 채운다(--fit, em/창 폭). 높이는 가장 큰 Thin 에 맞춰 고정 */
+.preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: calc(8 * 0.09188 * 1.0475 * 100cqw);
+  padding: calc(91 * var(--u)) 0 calc(88 * var(--u));
+  box-sizing: content-box;
+  font-family: 'legacysans', ui-sans-serif, system-ui, sans-serif;
+  font-size: calc(var(--fit) * 100cqw);
+  line-height: 1.0475;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(16 * var(--u));
+  height: calc(75 * var(--u));
+  padding-right: calc(27 * var(--u));
+  border-top: calc(2 * var(--u)) solid #3f3f3f;
+  background: #2e2e2f;
+}
+
+.foot span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(43 * var(--u));
+  border-radius: calc(10 * var(--u));
+  font-size: calc(24 * var(--u));
+}
+
+.skip {
+  width: calc(125 * var(--u));
+  background: #484849;
+}
+
+.install {
+  width: calc(84 * var(--u));
+  background: #2a78f8;
+  color: #fff;
+}

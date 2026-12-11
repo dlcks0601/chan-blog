@@ -20,17 +20,22 @@ from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hangul  # noqa: E402
+
 HERE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), ".."))
 DATA = json.load(open(os.path.join(HERE, "data", "og-outlines.json")))
 SRC = DATA["source"]
 OUT = os.path.join(HERE, "fonts")
 os.makedirs(OUT, exist_ok=True)
 
-FAMILY = "legacy Sans"
-PS_FAMILY = "legacySans"
+FAMILY = "legacysans"      # the name in font menus, like eyes Sans → "eyessans"
+PS_FAMILY = "legacysans"
+FILE_FAMILY = "legacySans"  # output file names stay legacySans-<Style>.*
+KR_STYLE = {"Thin": "씬", "Light": "라이트", "SemiBold": "세미볼드"}
 VERSION = "0.100"
 MOD = "legacy Sans modifications (c) 2026 leechan"
-COPYRIGHT = f"{SRC['copyright'].rstrip('.')}; {MOD}"
+COPYRIGHT = f"{SRC['copyright'].rstrip('.')}; {hangul.COPYRIGHT}; {MOD}"
 LICENSE = (f"{COPYRIGHT}. This Font Software is licensed under the SIL Open Font License, Version 1.1. "
            "This license is available with a FAQ at: https://openfontlicense.org")
 # fixed timestamp → byte-identical rebuilds
@@ -164,6 +169,19 @@ def build(style):
         q = RecordingPen(); r2.replay(Cu2QuPen(q, max_err=1.0, reverse_direction=False, all_quadratic=True))
         rec_tt[n] = snapped(q, clockwise=True)
 
+    kr, kinfo_kr = hangul.glyphs(p["stem"])
+    for n, (rec, a, cp) in kr.items():
+        if n not in adv:  # Pretendard quotes replace the Latin glyphs of the same name
+            names.append(n)
+        cmap[cp] = n; adv[n] = a
+        p1 = pathops.Path(); rec.replay(p1.getPen()); p1.fillType = pathops.FillType.WINDING
+        r1 = RecordingPen(); pathops.simplify(p1, fix_winding=True, keep_starting_points=True, clockwise=False).draw(r1)
+        rec_cff[n] = snapped(r1, clockwise=False)
+        p2 = pathops.Path(); rec.replay(p2.getPen()); p2.fillType = pathops.FillType.WINDING
+        r2 = RecordingPen(); pathops.simplify(p2, fix_winding=True, keep_starting_points=True, clockwise=True).draw(r2)
+        q = RecordingPen(); r2.replay(Cu2QuPen(q, max_err=1.0, reverse_direction=False, all_quadratic=True))
+        rec_tt[n] = snapped(q, clockwise=True)
+
     def bounds(rec):
         bp = BoundsPen(None); rec.replay(bp); return bp.bounds
 
@@ -173,12 +191,16 @@ def build(style):
     sub = style
     full = f"{FAMILY} {sub}"
     ps = f"{PS_FAMILY}-{sub}"
+    stem_file = f"{FILE_FAMILY}-{sub}"
+    sample = "\n".join([f"legacy Sans {sub}", "ABCDEFGHIJKLMNO", "PQRSTUVWXYZ", "abcdefghijklmnopqrstu",
+                        "vwxyz 0123456789", f"레거시 산스 {KR_STYLE[sub]}", "가나다라마바사아", "자차카타파하"])
     nameStrings = dict(
         copyright=COPYRIGHT,
         familyName=full, styleName="Regular",
         uniqueFontIdentifier=f"{VERSION};leechan;{ps}",
         fullName=full, psName=ps, version=f"Version {VERSION}",
-        designer="Bao Nguyen (RandomMaerks), Overused Grotesk; leechan, legacy Sans",
+        designer="Bao Nguyen (RandomMaerks), Overused Grotesk; Kil Hyung-jin, Pretendard (Hangul); leechan, legacy Sans",
+        sampleText=sample,
         licenseDescription=LICENSE, licenseInfoURL="https://openfontlicense.org",
         typographicFamily=FAMILY, typographicSubfamily=sub,
     )
@@ -192,13 +214,20 @@ def build(style):
         fb.setupHorizontalMetrics(hm)
         fb.setupHorizontalHeader(ascent=SRC["hhea"]["ascent"], descent=SRC["hhea"]["descent"], lineGap=SRC["hhea"]["lineGap"])
         fb.setupNameTable(nameStrings)
+        # sample text also as Korean (Windows, ko-KR): a Mac set to Korean looks for a Korean record and
+        # otherwise shows its own default sample in the font install window
+        fb.font["name"].setName(nameStrings["sampleText"], 19, 3, 1, 0x412)
+        # names also as Korean records with the English values, so a Korean Mac shows "Thin", not "얇은체"
+        for nid, key in [(1, "familyName"), (2, "styleName"), (4, "fullName"),
+                         (16, "typographicFamily"), (17, "typographicSubfamily")]:
+            fb.font["name"].setName(nameStrings[key], nid, 3, 1, 0x412)
         fb.setupOS2(
             version=4, usWeightClass=wc, usWidthClass=5, fsType=0, achVendID="NONE",
             sTypoAscender=o2["typoAscender"], sTypoDescender=o2["typoDescender"], sTypoLineGap=o2["typoLineGap"],
             usWinAscent=max(o2["winAscent"], round(yMax)), usWinDescent=max(o2["winDescent"], -round(yMin)),
             sxHeight=o2["xHeight"], sCapHeight=o2["capHeight"], usDefaultChar=0, usBreakChar=32, usMaxContext=2,
             fsSelection=(1 << 6) | ((1 << 7) if o2["useTypoMetrics"] else 0),
-            ulCodePageRange1=1, ulCodePageRange2=0,
+            ulCodePageRange1=1 | (1 << 19), ulCodePageRange2=0,  # Latin 1 + Korean Wansung
             **{k: o2[k] for k in ["ySubscriptXSize", "ySubscriptYSize", "ySubscriptXOffset", "ySubscriptYOffset",
                                   "ySuperscriptXSize", "ySuperscriptYSize", "ySuperscriptXOffset", "ySuperscriptYOffset",
                                   "yStrikeoutSize", "yStrikeoutPosition"]},
@@ -225,7 +254,7 @@ def build(style):
     fb.setupCFF(ps, {"FullName": full, "FamilyName": FAMILY, "Weight": sub, "Notice": COPYRIGHT, "version": VERSION},
                 cs, {"BlueValues": [-10, 0, 500, 510, 650, 660, 700, 710], "StdVW": round(p["stem"]), "StdHW": round(h)})
     common(fb, rec_cff)
-    otf = os.path.join(OUT, f"{ps}.otf")
+    otf = os.path.join(OUT, f"{stem_file}.otf")
     fb.save(otf)
 
     # ── TTF → woff2 ──
@@ -242,11 +271,11 @@ def build(style):
     fb.font["gasp"] = gasp = __import__("fontTools.ttLib", fromlist=["newTable"]).newTable("gasp")
     gasp.gaspRange = {0xFFFF: 0x000F}
     fb.font.flavor = "woff2"
-    woff2 = os.path.join(OUT, f"{ps}.woff2")
+    woff2 = os.path.join(OUT, f"{stem_file}.woff2")
     fb.save(woff2)
     # also keep a plain TTF for inspection (same glyf data)
     fb.font.flavor = None
-    fb.save(os.path.join(HERE, "build", f"{ps}.ttf"))
+    fb.save(os.path.join(HERE, "build", f"{stem_file}.ttf"))
 
     rb = sorted(kinfo["rebuilt"], key=lambda t: (t[0], t[1]))
     os.makedirs(os.path.join(HERE, "reports"), exist_ok=True)
@@ -254,7 +283,7 @@ def build(style):
         fh.write(f"# {style}: kern pairs (from Overused {p['sbMaster']}) that involve the rebuilt e c g y — values copied unchanged\n")
         for a, b, v in rb:
             fh.write(f"{a} {b} {v}\n")
-    print(f"{style}: {otf} · {woff2} · kern kept {kinfo['kept']} dropped {kinfo['dropped']} · pairs with e/c/g/y {len(rb)} · yMin {yMin:.0f} yMax {yMax:.0f}")
+    print(f"{style}: Hangul {kinfo_kr} · {otf} · {woff2} · kern kept {kinfo['kept']} dropped {kinfo['dropped']} · pairs with e/c/g/y {len(rb)} · yMin {yMin:.0f} yMax {yMax:.0f}")
 
 
 def reversed_contours(rec):
@@ -276,7 +305,8 @@ def write_license():
     """fonts/OFL.txt = Overused Grotesk's OFL text with the legacy Sans modification notice added."""
     src = open(os.path.join(HERE, "..", "..", "public", "fonts", "OverusedGrotesk-OFL.txt")).read()
     first, rest = src.split("\n", 1)
-    open(os.path.join(OUT, "OFL.txt"), "w").write(f"{first}\n{MOD}.\n{rest}")
+    pre = "Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard), with Reserved Font Name Pretendard (Hangul glyphs and curly quotes)."
+    open(os.path.join(OUT, "OFL.txt"), "w").write(f"{first}\n{pre}\n{MOD}.\n{rest}")
 
 
 if __name__ == "__main__":
