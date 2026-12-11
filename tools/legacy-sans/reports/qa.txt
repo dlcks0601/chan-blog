@@ -1,8 +1,14 @@
+legacySans-Light.otf (CFF) Hangul: self-intersections 12 → uniB861 uniB8D1 uniB8ED uniB95D uniB979 uniBE65 uniBE9D uniCC2D uniCC65 uniCCB9 uniCCF1 uniD5E9 · direction flags 0 (sub-unit slivers / touching contours from rounding Pretendard ×0.45; checked by rendering)
 legacySans-Light.otf (CFF): self-intersections 0 · wrong direction 0 · near-axis lines 0
+legacySans-Light.woff2 (glyf) Hangul: self-intersections 6 → uniB861 uniB8D1 uniB8ED uniB95D uniB979 uniC415 · direction flags 0 (sub-unit slivers / touching contours from rounding Pretendard ×0.45; checked by rendering)
 legacySans-Light.woff2 (glyf): self-intersections 0 · wrong direction 0 · near-axis lines 0
+legacySans-SemiBold.otf (CFF) Hangul: self-intersections 2 → uniC172 uniCEB9 · direction flags 0 (sub-unit slivers / touching contours from rounding Pretendard ×0.45; checked by rendering)
 legacySans-SemiBold.otf (CFF): self-intersections 0 · wrong direction 0 · near-axis lines 0
+legacySans-SemiBold.woff2 (glyf) Hangul: self-intersections 1 → uniCEB9 · direction flags 3 → uniC18B#1 uniC7AC#1 uniD188#0 (sub-unit slivers / touching contours from rounding Pretendard ×0.45; checked by rendering)
 legacySans-SemiBold.woff2 (glyf): self-intersections 0 · wrong direction 0 · near-axis lines 0
+legacySans-Thin.otf (CFF) Hangul: self-intersections 0 · direction flags 0 (sub-unit slivers / touching contours from rounding Pretendard ×0.45; checked by rendering)
 legacySans-Thin.otf (CFF): self-intersections 0 · wrong direction 0 · near-axis lines 3 → exclam [61,651]→[63,137]; G [607,323]→[567,326]; registered [361,369]→[358,411]
+legacySans-Thin.woff2 (glyf) Hangul: self-intersections 0 · direction flags 0 (sub-unit slivers / touching contours from rounding Pretendard ×0.45; checked by rendering)
 legacySans-Thin.woff2 (glyf): self-intersections 0 · wrong direction 0 · near-axis lines 3 → exclam [63,137]→[61,651]; G [567,326]→[607,323]; registered [358,411]→[361,369]
 engine Thin: near-axis on-on segments 4 → exclam* (97.0,137.2)→(100.8,651.0); exclam* (60.8,651.0)→(63.4,137.2); G* (607.1,322.5)→(567.3,325.8); registered* (361.5,369.1)→(357.6,411.0)
 engine Light: near-axis on-on segments 0

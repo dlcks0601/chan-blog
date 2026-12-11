@@ -3,13 +3,13 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ARTWORKS, type ArtworkSlug } from '@/entities/artwork';
 import { cn } from '@/shared/lib/utils';
+import { WeightWave } from '@/shared/ui';
 import { DuoFold } from '@/widgets/duo-artwork';
-import { LegacyMotion } from '@/widgets/legacy-logo-artwork';
 import { SiteFrame } from '@/widgets/site-frame';
 
 /** 목록에서 사각형 안에 보여줄 작품 그 자체. */
 const PREVIEWS: Record<ArtworkSlug, ReactNode> = {
-  logo: <LegacyMotion className={cn('w-4/5')} />,
+  // 심볼만 — 칸이 정수 픽셀이 되게 높이는 11의 배수 (8 · 12px 칸)
   duo: <DuoFold autoplay />,
   card: (
     <Image
@@ -21,6 +21,7 @@ const PREVIEWS: Record<ArtworkSlug, ReactNode> = {
       className={cn('h-auto w-4/5')}
     />
   ),
+  type: <WeightWave text='legacy' fill={70} />,
 };
 
 export function CollectionPage() {

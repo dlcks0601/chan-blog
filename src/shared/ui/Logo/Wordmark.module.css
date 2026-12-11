@@ -1,0 +1,41 @@
+/*
+ * 머리말 로고 — legacysans 굵기 물결(Collection 의 type 과 같은 모양)을 천천히.
+ * 다 SemiBold 로 있다가 9초에 한 번, 가는 굵기(Thin)가 왼쪽에서 오른쪽으로 느리게 지나가고 다시 SemiBold 로 돌아와 쉰다.
+ * 글자마다 1.2초에 걸쳐 가늘어지고 · 0.6초 머물고 · 1.2초에 걸쳐 돌아온다. 글자 사이 0.45초.
+ * 가변 글꼴이라 굵기가 끊기지 않고, 글자 칸은 SemiBold 폭(SLOTS)으로 고정해 줄이 움직이지 않는다.
+ */
+.word {
+  display: block;
+  font-family:
+    'legacysans VF', 'legacysans', ui-sans-serif, system-ui, sans-serif;
+  font-size: calc(22px / 0.7); /* l 의 키(0.7em)가 22px */
+  font-weight: 600;
+  line-height: 1;
+  white-space: pre;
+}
+
+.char {
+  display: inline-block;
+  text-align: center;
+  animation: breathe 9s infinite both cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+@keyframes breathe {
+  0% {
+    font-weight: 600;
+  }
+  13.333%,
+  20% {
+    font-weight: 100;
+  }
+  33.333%,
+  100% {
+    font-weight: 600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .char {
+    animation: none;
+  }
+}

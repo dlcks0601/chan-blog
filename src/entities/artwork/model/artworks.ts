@@ -6,15 +6,21 @@ export interface Artwork {
   year: number;
 }
 
+/** 최근에 만든 작품부터 — 새 작품은 맨 앞에 넣는다. */
 export const ARTWORKS = [
-  { slug: 'logo', title: 'logo', medium: 'Pixel letters, motion', year: 2026 },
-  { slug: 'duo', title: 'duo', medium: 'WebGL, motion', year: 2026 },
+  {
+    slug: 'type',
+    title: 'type',
+    medium: 'Typeface, three weights',
+    year: 2026,
+  },
   {
     slug: 'card',
     title: 'card',
     medium: 'White cotton paper, blind emboss',
     year: 2026,
   },
+  { slug: 'duo', title: 'duo', medium: 'WebGL, motion', year: 2026 },
 ] as const satisfies readonly Artwork[];
 
 export type ArtworkSlug = (typeof ARTWORKS)[number]['slug'];

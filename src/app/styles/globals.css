@@ -4,7 +4,8 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
-  --font-sans: 'Overused Grotesk', ui-sans-serif, system-ui, sans-serif;
+  /* 우리 서체 legacysans — 사이트 전체. 굵기는 100 · 300(기본) · 600 세 가지뿐. */
+  --font-sans: 'legacysans', ui-sans-serif, system-ui, sans-serif;
 
   /* 글자 크기는 하나(14px), 기본 굵기는 300 — 위계는 굵기와 색으로만 나눈다. */
   --text-base: 0.875rem;
@@ -71,20 +72,19 @@
   transition: none !important;
 }
 
+/* 테마 전환 크로스페이드 — 홈의 흰 티 · 검정 티가 천천히 바뀌도록 조금 길게. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none;
   }
-}
-
-/* Overused Grotesk — OFL, public/fonts/OverusedGrotesk-OFL.txt */
-@font-face {
-  font-family: 'Overused Grotesk';
-  src: url('/fonts/OverusedGrotesk-VF.woff2') format('woff2');
-  font-weight: 200 900;
-  font-display: swap;
 }
 
 /* legacy Sans Thin — OFL, public/fonts/legacySans-OFL.txt. 명함 작품의 설계 그림에서만 쓴다 */
@@ -99,6 +99,62 @@
   font-family: 'legacy Card KR';
   src: url('/fonts/legacyCardKR-Thin.woff2') format('woff2');
   font-weight: 200;
+  font-display: swap;
+}
+
+/*
+ * legacysans — 우리 서체 (OFL, public/fonts/legacysans-OFL.txt). 한글·둥근 따옴표는 Pretendard 를 맞춰 넣었다.
+ * 굵기마다 두 파일 — latin(한글 아닌 것) / kr(KS X 1001 2,350자 + 자모 + CJK 문장부호).
+ * unicode-range 덕분에 한글이 없는 화면은 kr 파일을 받지 않는다. tools/legacy-sans/src/web_subsets.py 가 만든다.
+ */
+@font-face {
+  font-family: 'legacysans';
+  src: url('/fonts/legacysans-Thin-latin.woff2') format('woff2');
+  font-weight: 100;
+  font-display: swap;
+  unicode-range: U+0020-2FFF;
+}
+@font-face {
+  font-family: 'legacysans';
+  src: url('/fonts/legacysans-Thin-kr.woff2') format('woff2');
+  font-weight: 100;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3131-318E, U+AC00-D7A3;
+}
+@font-face {
+  font-family: 'legacysans';
+  src: url('/fonts/legacysans-Light-latin.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+  unicode-range: U+0020-2FFF;
+}
+@font-face {
+  font-family: 'legacysans';
+  src: url('/fonts/legacysans-Light-kr.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3131-318E, U+AC00-D7A3;
+}
+@font-face {
+  font-family: 'legacysans';
+  src: url('/fonts/legacysans-SemiBold-latin.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0020-2FFF;
+}
+@font-face {
+  font-family: 'legacysans';
+  src: url('/fonts/legacysans-SemiBold-kr.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3131-318E, U+AC00-D7A3;
+}
+
+/* legacysans 가변(굵기 100–600) — 굵기가 움직이는 그림에만. 영문 전부 + 레거시산스 다섯 자, tools/legacy-sans/src/make_vf.py */
+@font-face {
+  font-family: 'legacysans VF';
+  src: url('/fonts/legacysans-VF.woff2') format('woff2');
+  font-weight: 100 600;
   font-display: swap;
 }
 

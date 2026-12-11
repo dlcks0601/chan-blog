@@ -28,19 +28,20 @@ The project follows **Feature-Sliced Design (FSD) v2.1** architecture with Next.
 - **Runtime**: React 19
 - **Language**: TypeScript 5
 - **Styling**: Tailwind CSS 4 (CSS-first `@theme` in `src/app/styles/globals.css`, no `tailwind.config`)
-- **Font**: Overused Grotesk variable (OFL), self-hosted in `public/fonts`
+- **Font**: legacysans — our own typeface (OFL; Thin 100 / Light 300 / SemiBold 600, Latin + KS X 1001 Hangul subsets), self-hosted in `public/fonts`, built by `tools/legacy-sans`. `public/fonts/OverusedGrotesk-VF.woff2` stays only as the build tool's source; the site doesn't load it
 
 ## Design System
 
 All tokens live in `src/app/styles/globals.css`. Components use tokens only — no hex colors, no font-size utilities, no arbitrary colors.
 
 - **Color**: four roles — `canvas` (page), `ink` (text), `muted` (secondary text), `surface` (behind artworks). Dark/light only swap values via `<html data-theme>`; `dark:` follows that attribute, not the OS. `muted` passes WCAG AA on both `canvas` and `surface`.
-- **Type**: one size (`text-base` = 14px / 1.5) and base weight 300 for everything. Hierarchy comes from weight (`font-semibold` = 600) and color (`text-muted`) only.
+- **Type**: legacysans everywhere (`font-sans`). One size (`text-base` = 14px / 1.5) and base weight 300 for everything. Only 100 · 300 · 600 exist — don't use other weight utilities. Hierarchy comes from weight (`font-semibold` = 600) and color (`text-muted`) only.
 - **Spacing**: `gutter` for page edges and grid gaps (16px → 20px at `lg`), `section` (44px) between blocks. Smaller gaps use the Tailwind 4px scale.
 - **Layout**: pages render inside `SiteFrame` (four corners: logo · nav · contacts · theme). Content grids are 12 columns with `gap-x-gutter`.
-- **Mark**: the legacy symbol is pixel letters l·e·g·a·c·y folded into 10×11 cells. Glyph data in `shared/config/legacyMark.ts` drives the logo (`LogoMark`), the `logo` artwork, and the generated icons (`app/icon.tsx`, `app/apple-icon.tsx`). Render it only at heights that are multiples of 11px.
+- **Logo**: the header logo (`shared/ui/Logo`) is the wordmark `legacy` in legacysans SemiBold, `l` height 22px. It is the Collection weight wave slowed down: every 9s a Thin band passes slowly left to right and it rests on SemiBold (slot widths `SLOTS.legacy` in the generated `shared/config/waveSlots.ts`). The pixel mark is not used on the site.
+- **Mark**: the legacy symbol is pixel letters l·e·g·a·c·y folded into 10×11 cells. It is kept only for the generated icons (`app/icon.tsx`, `app/apple-icon.tsx`); glyph data lives in `shared/config/legacyMark.ts`. Render it only at heights that are multiples of 11px.
 - **Focus**: `:focus-visible` draws a 1px `ink` outline, 3px offset.
-- **Artworks**: each Collection piece is a widget (`widgets/legacy-logo-artwork`, `widgets/duo-artwork`) plus a page slice. The `duo` device shows site captures in `public/artworks/duo` (folded = mobile home, unfolded = home and Resume as one screen) — when those pages change, run `node scripts/capture-duo-screens.mjs` with `pnpm dev` up.
+- **Artworks**: each Collection piece is a widget (`widgets/duo-artwork`, `widgets/business-card-artwork`, `widgets/legacy-sans-artwork`) plus a page slice, listed newest first in `entities/artwork`. The `duo` device shows site captures in `public/artworks/duo` (folded = mobile home, unfolded = home and Resume as one screen) — when those pages change, run `node scripts/capture-duo-screens.mjs` with `pnpm dev` up.
 - **Dev note**: Turbopack sometimes keeps stale CSS after `@theme` changes — stop the dev server, `rm -rf .next`, restart.
 
 ## Development Commands
